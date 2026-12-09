@@ -1,0 +1,24 @@
+[tasks.install]
+description = "Symlink skills into ~/.claude/skills (all, or the names given)"
+run = "./install.sh"
+
+[tasks.uninstall]
+description = "Remove this repo's symlinks from ~/.claude/skills"
+run = "./install.sh --uninstall"
+
+[tasks.list]
+description = "List the skills in this repo"
+run = "./install.sh --list"
+
+[tasks.check]
+description = "Every skill has SKILL.md with name and description frontmatter"
+run = '''
+fail=0
+for d in skills/*/; do
+  n=$(basename "$d"); f="$d/SKILL.md"
+  [ -f "$f" ] || { echo "$n: missing SKILL.md"; fail=1; continue; }
+  grep -q "^name: $n$" "$f" || { echo "$n: frontmatter name != dir name"; fail=1; }
+  grep -q '^description: ' "$f" || { echo "$n: no description"; fail=1; }
+done
+exit $fail
+'''

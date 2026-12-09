@@ -1,0 +1,46 @@
+[settings]
+lockfile = true
+
+[tools]
+terraform = "1.17"
+pre-commit = "latest"
+tflint = "latest"
+terraform-docs = "0.20.0"  # matches terraform-docs/gh-actions, so CI and local agree
+trivy = "latest"
+
+[tasks."tf:init"]
+description = "terraform init for $TF_ENV (default dev)"
+dir = "infrastructure/terraform"
+run = "terraform init -reconfigure -backend-config=envs/${TF_ENV:-dev}.backend.hcl"
+
+[tasks."tf:validate"]
+description = "Validate every Terraform root (modules through their root), no backend"
+# -lockfile=readonly: use the committed .terraform.lock.hcl, never write one.
+run = '''
+set -eu
+for d in infrastructure/terraform infrastructure/terraform/bootstrap; do
+  [ -d "$d" ] || continue
+  echo "$d"
+  terraform -chdir="$d" init -backend=false -lockfile=readonly -input=false >/dev/null
+  terraform -chdir="$d" validate
+done
+'''
+
+[tasks."tf:plan"]
+description = "terraform plan for $TF_ENV (default dev)"
+dir = "infrastructure/terraform"
+run = "terraform plan -var-file=envs/${TF_ENV:-dev}.tfvars -out=${TF_ENV:-dev}.tfplan"
+
+[tasks."tf:apply"]
+description = "terraform apply the saved plan for $TF_ENV (default dev)"
+dir = "infrastructure/terraform"
+run = "terraform apply ${TF_ENV:-dev}.tfplan"
+
+[tasks."tf:destroy"]
+description = "terraform destroy $TF_ENV (required, no default); asks for confirmation"
+dir = "infrastructure/terraform"
+run = "terraform destroy -var-file=envs/${TF_ENV:?set TF_ENV explicitly}.tfvars"
+
+[tasks.lint]
+description = "Run every pre-commit hook on all files"
+run = "pre-commit run --all-files"
