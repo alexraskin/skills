@@ -6,8 +6,8 @@ My Claude Code skills, one per directory under [`skills/`](skills/). Each is a f
 | Skill | What |
 | --- | --- |
 | [`agent-md-refactor`](skills/agent-md-refactor/SKILL.md) | Split a bloated `AGENTS.md`/`CLAUDE.md` into small linked docs (progressive disclosure) |
-| [`be-ambitious`](skills/ambitious/SKILL.md) | Rewrite a prompt into a deeper version: what an expert would add, raw sources, methods, an external check |
-| [`be-delusional`](skills/delusional/SKILL.md) | Escalate a prompt 10x–100x with a hard invariant and an objective proof bar. Inspired by [@poteto](https://x.com/poteto/status/2126754224843473374) |
+| [`be-ambitious`](skills/be-ambitious/SKILL.md) | Rewrite a prompt into a deeper version: what an expert would add, raw sources, methods, an external check |
+| [`be-delusional`](skills/be-delusional/SKILL.md) | Escalate a prompt 10x–100x with a hard invariant and an objective proof bar. Inspired by [@poteto](https://x.com/poteto/status/2126754224843473374) |
 | [`humanizer`](skills/humanizer/SKILL.md) | Remove signs of AI-generated writing, based on Wikipedia's "Signs of AI writing". Originally by [@blader](https://github.com/blader/humanizer) |
 | [`terraform`](skills/terraform/SKILL.md) | Provider-agnostic Terraform layout: per-env tfvars + backend.hcl, modules per component, mise tasks, pre-commit, OIDC CI deploys |
 | [`unslop`](skills/unslop/SKILL.md) | Cut AI tells from any writing. Manual only: run `/unslop` |
