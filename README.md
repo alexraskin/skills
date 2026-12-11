@@ -34,8 +34,13 @@ imports = [ inputs.skills.homeManagerModules.default ];
 From a checkout it links the checkout itself, so edits are live:
 
 ```bash
-mise trust && mise run install      # or: ./install.sh terraform
+mise trust && mise run install      # all, or: mise run install terraform
+mise run uninstall                  # remove this repo's symlinks (all, or the names given)
+mise run list                       # what's available
 ```
+
+`FORCE=1` replaces an existing non-symlink dir (e.g. one nix manages); `SKILLS_TARGET` overrides
+`~/.claude/skills`.
 
 ## Adding a skill
 

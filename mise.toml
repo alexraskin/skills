@@ -1,14 +1,46 @@
+[env]
+SKILLS_TARGET = "{{ env.SKILLS_TARGET | default(value=env.HOME ~ '/.claude/skills') }}"
+
 [tasks.install]
-description = "Symlink skills into ~/.claude/skills (all, or the names given)"
-run = "./install.sh"
+description = "Symlink skills into ~/.claude/skills (all, or the names given). FORCE=1 replaces non-symlink dirs."
+usage = 'arg "[names]..." help="Skills to install (default: all)" var=#true'
+run = '''
+set -eu
+src="{{config_root}}/skills"
+names="${usage_names:-}"
+[ -n "$names" ] || names=$(for d in "$src"/*/; do [ -f "$d/SKILL.md" ] && basename "$d"; done)
+mkdir -p "$SKILLS_TARGET"
+for name in $names; do
+  from="$src/$name"; to="$SKILLS_TARGET/$name"
+  [ -f "$from/SKILL.md" ] || { echo "skip  $name: no such skill (try mise run list)" >&2; continue; }
+  if [ -e "$to" ] && [ ! -L "$to" ]; then
+    [ "${FORCE:-0}" = 1 ] || { echo "skip  $name: $to exists and isn't a symlink (managed by nix?). FORCE=1 to replace." >&2; continue; }
+    rm -rf "$to"
+  fi
+  ln -sfn "$from" "$to" && echo "link  $name -> $from"
+done
+echo "Restart Claude Code to pick up changes."
+'''
 
 [tasks.uninstall]
-description = "Remove this repo's symlinks from ~/.claude/skills"
-run = "./install.sh --uninstall"
+description = "Remove this repo's symlinks from ~/.claude/skills (all, or the names given)"
+usage = 'arg "[names]..." help="Skills to remove (default: all)" var=#true'
+run = '''
+set -eu
+src="{{config_root}}/skills"
+names="${usage_names:-}"
+[ -n "$names" ] || names=$(for d in "$src"/*/; do [ -f "$d/SKILL.md" ] && basename "$d"; done)
+for name in $names; do
+  to="$SKILLS_TARGET/$name"
+  if [ -L "$to" ] && [ "$(readlink "$to")" = "$src/$name" ]; then
+    rm "$to" && echo "rm    $name"
+  fi
+done
+'''
 
 [tasks.list]
 description = "List the skills in this repo"
-run = "./install.sh --list"
+run = 'for d in skills/*/; do [ -f "$d/SKILL.md" ] && basename "$d"; done; true'
 
 [tasks.check]
 description = "Every skill has SKILL.md with name and description frontmatter"
