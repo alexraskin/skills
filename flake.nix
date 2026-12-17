@@ -10,8 +10,6 @@
       ) (builtins.attrNames dirs);
     in
     {
-      # { terraform = "/nix/store/...-source/skills/terraform"; ... }
-      # Drop straight into home-manager's programs.claude-code.skills.
       skills = builtins.listToAttrs (
         map (name: {
           inherit name;
@@ -19,11 +17,32 @@
         }) names
       );
 
-      # Or import this to install every skill: imports = [ inputs.skills.homeManagerModules.default ];
       homeManagerModules.default =
-        { lib, ... }:
+        { config, lib, ... }:
+        let
+          cfg = config.agentSkills;
+        in
         {
-          programs.claude-code.skills = lib.mapAttrs (_: lib.mkDefault) self.skills;
+          options.agentSkills = {
+            claude.enable = lib.mkEnableOption "skills in Claude Code" // { default = true; };
+            codex.enable = lib.mkEnableOption "skills in Codex (~/.codex/skills)" // { default = true; };
+          };
+
+          config = lib.mkMerge [
+            (lib.mkIf cfg.claude.enable {
+              programs.claude-code.skills = lib.mapAttrs (_: lib.mkDefault) self.skills;
+            })
+            (lib.mkIf cfg.codex.enable {
+              # recursive: real dirs with per-file links, in case Codex skips symlinked dirs
+              home.file = lib.mapAttrs' (
+                name: path:
+                lib.nameValuePair ".codex/skills/${name}" {
+                  source = path;
+                  recursive = true;
+                }
+              ) self.skills;
+            })
+          ];
         };
     };
 }
